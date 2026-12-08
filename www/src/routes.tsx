@@ -4,8 +4,15 @@ import { ExtendedRoute, Layout } from "./components/Layout";
 import { Role } from "./components/RequiredAuthentication";
 import { PUBLIC_URL } from "./env";
 import { IFrame } from "pages/dashboard/IFrame";
+import { Navigate, useLocation } from "react-router";
 
 const None = () => <h1>Not supposed to see this page</h1>;
+
+// the editor moved from /editor to /mineral-site; keep old links (and their filters) working
+const LegacyEditorRedirect = () => {
+  const { search } = useLocation();
+  return <Navigate replace to={`${routes.editor.pathDef}${search}`} />;
+};
 
 /*************************************************************************************
  * Definitions for routes in this application
@@ -36,11 +43,6 @@ export const routes = {
     pathDef: `${PUBLIC_URL}/grade-tonnage`,
     exact: true,
   }),
-  mineralSite: new NoURLArgsPathDef({
-    component: () => <IFrame relurl="/dashboard/mineralsite" />,
-    pathDef: `${PUBLIC_URL}/mineral-site`,
-    exact: true,
-  }),
   byproduct: new NoURLArgsPathDef({
     component: () => <IFrame relurl="/dashboard/byproduct" />,
     pathDef: `${PUBLIC_URL}/byproduct`,
@@ -53,7 +55,8 @@ export const routes = {
   }),
   editor: new NoURLArgsPathDef({
     component: EditorPage,
-    pathDef: `${PUBLIC_URL}/editor`,
+    // the Mineral Site Data tab
+    pathDef: `${PUBLIC_URL}/mineral-site`,
     exact: true,
     querySchema: {
       commodity: "optionalstring",
@@ -61,6 +64,11 @@ export const routes = {
       country: "optionalstring",
       stateOrProvince: "optionalstring",
     },
+  }),
+  legacyEditor: new NoURLArgsPathDef({
+    component: LegacyEditorRedirect,
+    pathDef: `${PUBLIC_URL}/editor`,
+    exact: true,
   }),
 };
 
@@ -85,9 +93,11 @@ export const extendedRoutes: Record<keyof typeof routes, ExtendedRoute> = {
     route: routes.gradeTonnage,
     role: Role.Public,
   },
-  mineralSite: {
+  editor: {
     name: "Mineral Site Data",
-    route: routes.mineralSite,
+    loggedInName: "Mineral Site Data Editor",
+    route: routes.editor,
+    // anyone can browse the editor read-only; logging in unlocks editing
     role: Role.Public,
   },
   byproduct: {
@@ -103,10 +113,9 @@ export const extendedRoutes: Record<keyof typeof routes, ExtendedRoute> = {
     route: routes.geochem,
     role: Role.User,
   },
-  editor: {
-    name: "MinMod Editor",
-    route: routes.editor,
-    // anyone can browse the editor read-only; logging in unlocks editing
+  legacyEditor: {
+    // not in the nav: only redirects old /editor links to /mineral-site
+    route: routes.legacyEditor,
     role: Role.Public,
   },
 };
